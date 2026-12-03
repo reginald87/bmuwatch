@@ -19,6 +19,14 @@ const nextConfig = {
         headers: [
           { key: "Content-Type", value: "application/manifest+json" }
         ]
+      },
+      {
+        // Always revalidate the service worker so new versions roll out promptly.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" }
+        ]
       }
     ];
   }

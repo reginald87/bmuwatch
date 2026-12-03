@@ -54,6 +54,7 @@ export default function ReportForm() {
   const [fileError, setFileError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offlineSavedRef, setOfflineSavedRef] = useState<string | null>(null);
 
   const submitEnabled = useMemo(
     () => !!categoryName && !!locationName && description.trim().length >= 5 && !submitting,
@@ -152,6 +153,14 @@ export default function ReportForm() {
       }
 
       resetForm();
+
+      // Offline navigations cannot load a new route's chunks, so show the
+      // success state in place instead of crashing with a ChunkLoadError.
+      if (!navigator.onLine) {
+        setOfflineSavedRef(report.clientSubmissionId);
+        return;
+      }
+
       router.push(`/reports/success?ref=${encodeURIComponent(report.clientSubmissionId)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong saving your report.");
@@ -162,6 +171,35 @@ export default function ReportForm() {
 
   const idLabel = reporterType === "STUDENT" ? "Matric / Student ID" : "Staff ID";
   const idPlaceholder = reporterType === "STUDENT" ? "e.g. BMU/2023/001" : "e.g. BMU/STAFF/014";
+
+  if (offlineSavedRef) {
+    return (
+      <div className="flex flex-col items-center space-y-4 pt-10 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-4xl dark:bg-emerald-900/40">
+          ✅
+        </div>
+        <h1 className="text-2xl font-bold text-brand-950 dark:text-brand-200">Report Saved</h1>
+        <p className="max-w-sm text-sm text-gray-600 dark:text-gray-400">
+          Your report has been saved on this device and will be sent automatically
+          when your connection is restored.
+        </p>
+        <div className="w-full max-w-sm rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800 dark:border-brand-500/30 dark:bg-brand-950/40 dark:text-brand-200">
+          <p className="font-medium">
+            You can track this report under{" "}
+            <span className="font-semibold">My Reports</span>.
+          </p>
+          <p className="mt-2 break-all text-xs opacity-70">Local ID: {offlineSavedRef}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOfflineSavedRef(null)}
+          className="btn-primary w-full max-w-sm"
+        >
+          Report Another Concern
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
