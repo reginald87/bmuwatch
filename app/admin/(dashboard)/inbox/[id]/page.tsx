@@ -183,8 +183,8 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href="/admin/inbox" className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">
           ← Inbox
         </Link>
@@ -194,13 +194,13 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
       {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-950/40 dark:text-red-300">{error}</div>}
       {msg && <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-500/30 dark:bg-green-950/40 dark:text-green-300">{msg}</div>}
 
-      <div className="flex items-center justify-between">
-        <h1 className="font-mono text-xl font-bold text-brand-950 dark:text-brand-200">{report.serverReference}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="min-w-0 break-all font-mono text-xl font-bold text-brand-950 dark:text-brand-200">{report.serverReference}</h1>
         <AnonymousBadge isAnonymous={report.isAnonymous} />
       </div>
 
       {/* Key facts */}
-      <section className="card grid grid-cols-2 gap-4 p-5 sm:grid-cols-3">
+      <section className="card grid grid-cols-2 gap-4 break-words p-4 sm:grid-cols-3 sm:p-5">
         <div>
           <div className="text-xs text-gray-400">Category</div>
           <div className="text-sm font-medium text-gray-800 dark:text-gray-200">{report.category}</div>
@@ -237,7 +237,7 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
             This report was submitted anonymously. No identifying information is stored or shown.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid grid-cols-1 gap-3 break-words text-sm sm:grid-cols-2">
             <div><span className="text-gray-400">Full name</span><div className="font-medium text-gray-800 dark:text-gray-200">{report.fullName ?? "—"}</div></div>
             <div><span className="text-gray-400">{report.reporterType === "STUDENT" ? "Student ID" : "Staff ID"}</span><div className="font-medium text-gray-800 dark:text-gray-200">{report.idNumber ?? "—"}</div></div>
             <div><span className="text-gray-400">Faculty</span><div className="text-gray-800 dark:text-gray-200">{report.faculty ?? "—"}</div></div>
@@ -251,9 +251,9 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
       {/* Description */}
       <section className="card p-5">
         <h2 className="mb-2 text-sm font-bold text-gray-800 dark:text-gray-200">Description</h2>
-        <p className="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{report.description}</p>
+        <p className="whitespace-pre-wrap break-words text-sm text-gray-700 dark:text-gray-300">{report.description}</p>
         {report.additionalInfo && (
-          <p className="mt-3 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-400">{report.additionalInfo}</p>
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600 dark:text-gray-400">{report.additionalInfo}</p>
         )}
       </section>
 
@@ -292,12 +292,12 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
                 <div className={`text-[10px] font-semibold uppercase ${r.isFromAdmin ? "text-brand-600 dark:text-brand-400" : "text-gray-400"}`}>
                   {r.isFromAdmin ? (r.authorName || "Security") : "Reporter"}
                 </div>
-                <p className="whitespace-pre-wrap">{r.body}</p>
+                <p className="whitespace-pre-wrap break-words">{r.body}</p>
               </li>
             ))}
           </ul>
         )}
-        <form onSubmit={sendResponse} className="mt-4 flex gap-2">
+        <form onSubmit={sendResponse} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             className="input flex-1"
             value={reply}
@@ -370,13 +370,13 @@ export default function AdminReportDetailPage({ params }: { params: Promise<{ id
           <h2 className="mb-3 text-sm font-bold text-gray-800 dark:text-gray-200">Status History</h2>
           <ul className="space-y-2">
             {report.statusHistory.map((h) => (
-              <li key={h.id} className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                <span>
+              <li key={h.id} className="flex flex-col gap-0.5 text-xs text-gray-600 dark:text-gray-300 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <span className="min-w-0 break-words">
                   {h.fromStatus ? REPORT_STATUS_LABELS[h.fromStatus] ?? h.fromStatus : "Created"} →{" "}
                   {REPORT_STATUS_LABELS[h.toStatus] ?? h.toStatus}
                   {h.adminName ? ` by ${h.adminName}` : ""}
                 </span>
-                <span className="text-gray-400">{fmt(h.createdAt)}</span>
+                <span className="shrink-0 text-gray-400">{fmt(h.createdAt)}</span>
               </li>
             ))}
           </ul>

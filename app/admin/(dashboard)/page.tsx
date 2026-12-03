@@ -106,7 +106,7 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Link href="/admin/inbox" className="btn-primary">Open Report Inbox</Link>
         <Link href="/admin/audit" className="btn-secondary">View Audit Log</Link>
       </div>

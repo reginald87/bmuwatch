@@ -237,21 +237,21 @@ export default function AdminInboxPage() {
             {reports.map((r) => (
               <li key={r.id}>
                 <Link href={`/admin/inbox/${r.id}`} className="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <UrgencyBadge urgency={r.urgency} />
-                      <span className="font-medium text-gray-800 dark:text-gray-200">{r.category}</span>
+                      <span className="min-w-0 truncate font-medium text-gray-800 dark:text-gray-200">{r.category}</span>
                       <AnonymousBadge isAnonymous={r.isAnonymous} />
                     </div>
                     <StatusBadge status={r.status} />
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                    <span>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span className="min-w-0 break-words">
                       {r.location} · {r.reporterType === "STUDENT" ? "Student" : "Staff"}
                     </span>
-                    <span>{timeAgo(r.createdAt)}</span>
+                    <span className="shrink-0">{timeAgo(r.createdAt)}</span>
                   </div>
-                  <div className="mt-0.5 font-mono text-xs text-gray-400">{r.serverReference}</div>
+                  <div className="mt-0.5 break-all font-mono text-xs text-gray-400">{r.serverReference}</div>
                 </Link>
               </li>
             ))}

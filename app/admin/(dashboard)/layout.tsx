@@ -39,9 +39,9 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen w-full">
       {/* Sidebar */}
-      <aside className="hidden w-64 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:flex">
         <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4 dark:border-gray-800">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600">
             <img src="/icons/icon-192.png" alt="" className="h-6 w-6 rounded-md" />
@@ -99,7 +99,7 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main */}
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 overflow-x-hidden">
         {/* Mobile top bar */}
         <div className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:hidden">
           <div className="flex items-center justify-between px-4 py-3">
@@ -114,7 +114,7 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
             </div>
             <button onClick={logout} className="text-sm text-gray-500 dark:text-gray-400">Sign Out</button>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
+          <nav className="flex flex-wrap gap-1 px-3 pb-2">
             {navGroups.flatMap((g) => g.items)
               .filter((item) => can(item.roles))
               .map((item) => {
@@ -133,7 +133,7 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
               })}
           </nav>
         </div>
-        <div className="p-4 lg:p-8">{children}</div>
+        <div className="min-w-0 p-3 sm:p-4 lg:p-8">{children}</div>
       </div>
     </div>
   );

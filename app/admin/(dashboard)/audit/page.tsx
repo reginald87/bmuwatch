@@ -56,8 +56,8 @@ export default function AdminAuditPage() {
         ) : entries.length === 0 ? (
           <div className="p-8 text-center text-sm text-gray-400">No audit entries yet.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-gray-50 text-xs uppercase text-gray-400 dark:bg-gray-800/60 dark:text-gray-400">
                 <tr>
                   <th className="px-4 py-2">Admin</th>

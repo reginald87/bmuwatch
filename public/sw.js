@@ -11,7 +11,7 @@
  * makes the browser throw "Failed to convert value to 'Response'".
  */
 
-const VERSION = "bmu-watch-v2";
+const VERSION = "bmu-watch-v3";
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const REF_CACHE = `${VERSION}-ref`;
@@ -135,8 +135,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Other same-origin GETs: try network, fall back to cache (non-sensitive only).
-  // Reports/admin APIs still pass through to network; we never cache them.
+  // Let API calls and Next.js RSC navigation fetches fail naturally when
+  // offline. Substituting a synthetic 503 here can break Next's navigation
+  // fallback and surface as a client-side exception.
+  if (
+    path.startsWith("/api/") ||
+    url.searchParams.has("_rsc") ||
+    request.headers.get("RSC") === "1"
+  ) {
+    return;
+  }
+
+  // Other same-origin GETs: try network, fall back to cache.
   event.respondWith(
     fetch(request).catch(async () => {
       const cached = await caches.match(request);

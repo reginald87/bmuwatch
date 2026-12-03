@@ -118,18 +118,18 @@ export default function AdminUsersPage() {
         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
           {users.map((u) => (
             <Fragment key={u.id}>
-            <li className="flex items-center justify-between px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-gray-800 dark:text-gray-200">
+            <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="break-words text-sm font-medium text-gray-800 dark:text-gray-200">
                   {u.name}
                   {u.id === admin?.id && <span className="ml-2 text-xs text-brand-600 dark:text-brand-400">(you)</span>}
                 </div>
-                <div className="text-xs text-gray-400">
+                <div className="break-all text-xs text-gray-400">
                   {u.email} · {u.role.replace(/_/g, " ")}
                   {u.id === admin?.id && <span className={u.isActive ? "text-success-600 dark:text-success-400" : "text-gray-400"}> · {u.isActive ? "Active" : "Inactive"}</span>}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {u.id !== admin?.id && (
                   <button onClick={() => toggleActive(u)} className="btn-secondary py-1 text-xs">
                     {u.isActive ? "Deactivate" : "Activate"}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useReferenceData } from "@/hooks/useReferenceData";
 import {
   createLocalReport,
@@ -28,7 +27,6 @@ function readFileAsBlob(file: File): Promise<Blob> {
 }
 
 export default function ReportForm() {
-  const router = useRouter();
   const { categories, locations } = useReferenceData(true);
   const { sync } = useSync();
 
@@ -54,7 +52,7 @@ export default function ReportForm() {
   const [fileError, setFileError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [offlineSavedRef, setOfflineSavedRef] = useState<string | null>(null);
+  const [savedRef, setSavedRef] = useState<string | null>(null);
 
   const submitEnabled = useMemo(
     () => !!categoryName && !!locationName && description.trim().length >= 5 && !submitting,
@@ -143,25 +141,15 @@ export default function ReportForm() {
         await saveLocalAttachment(report.id, cfid, files[i], blob);
       }
 
-      // Try to sync immediately if online; if offline the record stays Pending Sync.
-      if (navigator.onLine) {
-        try {
-          await sync({ manual: true });
-        } catch {
-          // Ignore; report remains saved locally.
-        }
-      }
-
       resetForm();
+      setSavedRef(report.clientSubmissionId);
 
-      // Offline navigations cannot load a new route's chunks, so show the
-      // success state in place instead of crashing with a ChunkLoadError.
-      if (!navigator.onLine) {
-        setOfflineSavedRef(report.clientSubmissionId);
-        return;
+      // Sync in the background. The report is already safe in IndexedDB, so we
+      // never block the UI or navigate to another route (which can crash when
+      // the network is unavailable and a route chunk is not cached).
+      if (navigator.onLine) {
+        sync({ manual: true }).catch(() => {});
       }
-
-      router.push(`/reports/success?ref=${encodeURIComponent(report.clientSubmissionId)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong saving your report.");
     } finally {
@@ -172,7 +160,7 @@ export default function ReportForm() {
   const idLabel = reporterType === "STUDENT" ? "Matric / Student ID" : "Staff ID";
   const idPlaceholder = reporterType === "STUDENT" ? "e.g. BMU/2023/001" : "e.g. BMU/STAFF/014";
 
-  if (offlineSavedRef) {
+  if (savedRef) {
     return (
       <div className="flex flex-col items-center space-y-4 pt-10 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-4xl dark:bg-emerald-900/40">
@@ -188,11 +176,11 @@ export default function ReportForm() {
             You can track this report under{" "}
             <span className="font-semibold">My Reports</span>.
           </p>
-          <p className="mt-2 break-all text-xs opacity-70">Local ID: {offlineSavedRef}</p>
+          <p className="mt-2 break-all text-xs opacity-70">Local ID: {savedRef}</p>
         </div>
         <button
           type="button"
-          onClick={() => setOfflineSavedRef(null)}
+          onClick={() => setSavedRef(null)}
           className="btn-primary w-full max-w-sm"
         >
           Report Another Concern

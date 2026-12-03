@@ -80,12 +80,12 @@ export default function AdminLocationsPage() {
         ) : (
           <ul className="divide-y divide-gray-100 dark:divide-gray-800">
             {items.map((c) => (
-              <li key={c.id} className="flex items-center justify-between px-4 py-3">
-                <div>
-                  <div className="text-sm font-medium text-gray-800 dark:text-gray-200">{c.name}</div>
-                  <div className="text-xs text-gray-400">{c.description || "No description"}</div>
+              <li key={c.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="break-words text-sm font-medium text-gray-800 dark:text-gray-200">{c.name}</div>
+                  <div className="break-words text-xs text-gray-400">{c.description || "No description"}</div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-3">
                   <span className={`text-xs font-medium ${c.isActive ? "text-success-600 dark:text-success-400" : "text-gray-400"}`}>
                     {c.isActive ? "Active" : "Inactive"}
                   </span>
