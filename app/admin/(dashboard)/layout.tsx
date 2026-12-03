@@ -5,13 +5,25 @@ import Link from "next/link";
 import { AdminAuthProvider, useAdmin } from "./AdminAuthProvider";
 import NotificationToggle from "@/components/NotificationToggle";
 import AdminNewReportAlert from "@/components/admin/AdminNewReportAlert";
+import BroadcastBanner from "@/components/BroadcastBanner";
 import type { AdminRole } from "@/lib/types";
 
-const navGroups: { title?: string; items: { href: string; label: string; icon: string; roles?: AdminRole[] }[] }[] = [
+const navGroups: { title?: string; items: { href: string; label: string; icon: React.ReactNode; roles?: AdminRole[] }[] }[] = [
   {
     items: [
       { href: "/admin", label: "Dashboard", icon: "📊" },
       { href: "/admin/inbox", label: "Report Inbox", icon: "📥" },
+      {
+        href: "/admin/broadcasts",
+        label: "Broadcasts",
+        icon: (
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z" />
+            <path d="M16 8a5 5 0 0 1 0 8" />
+          </svg>
+        ),
+        roles: ["CSO"]
+      },
       { href: "/admin/audit", label: "Audit Log", icon: "🧾" }
     ]
   },
@@ -137,7 +149,15 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
           </nav>
           <NotificationToggle audience="admin" compact className="px-3 pb-3" />
         </div>
-        <div className="min-w-0 p-3 sm:p-4 lg:p-8">{children}</div>
+        <div className="min-w-0 p-3 sm:p-4 lg:p-8">
+          {!pathname.startsWith("/admin/broadcasts") && (
+            <BroadcastBanner
+              endpoint="/api/admin/broadcast-alerts"
+              storageKey="bmu-dismissed-admin-broadcasts"
+            />
+          )}
+          {children}
+        </div>
       </div>
       <AdminNewReportAlert />
     </div>

@@ -24,6 +24,21 @@ export const CLIENT_STATUSES: ReportStatus[] = ["PENDING_SYNC", ...SERVER_STATUS
 export const URGENCY_LEVELS = ["NORMAL", "URGENT", "CRITICAL"] as const;
 export type Urgency = (typeof URGENCY_LEVELS)[number];
 
+export const BROADCAST_PRIORITIES = ["INFO", "IMPORTANT", "EMERGENCY"] as const;
+export type BroadcastPriority = (typeof BROADCAST_PRIORITIES)[number];
+
+export const BROADCAST_AUDIENCES = ["EVERYONE", "REPORTERS", "ADMINS"] as const;
+export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number];
+
+export interface BroadcastDto {
+  id: string;
+  title: string;
+  body: string;
+  priority: BroadcastPriority;
+  publishedAt: string;
+  expiresAt: string | null;
+}
+
 export const REPORTER_TYPES = ["STUDENT", "STAFF"] as const;
 export type ReporterType = (typeof REPORTER_TYPES)[number];
 

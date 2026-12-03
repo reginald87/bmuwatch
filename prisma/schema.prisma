@@ -51,6 +51,20 @@ enum AuditAction {
   CATEGORY_CHANGED
   LOCATION_CHANGED
   REPORTER_CHANGED
+  BROADCAST_SENT
+  BROADCAST_DELETED
+}
+
+enum BroadcastPriority {
+  INFO
+  IMPORTANT
+  EMERGENCY
+}
+
+enum BroadcastAudience {
+  EVERYONE
+  REPORTERS
+  ADMINS
 }
 
 // ------------------------------------------------------------------
@@ -72,6 +86,7 @@ model AdminUser {
   auditLogs     AuditLog[]
   statusChanges ReportStatusHistory[]
   pushSubscriptions PushSubscription[]
+  broadcasts    Broadcast[]
 }
 
 model PushSubscription {
@@ -87,6 +102,25 @@ model PushSubscription {
 
   @@index([adminId])
   @@index([installationId])
+}
+
+model Broadcast {
+  id          String            @id @default(cuid())
+  title       String            @db.VarChar(160)
+  body        String            @db.Text
+  priority    BroadcastPriority @default(INFO)
+  audience    BroadcastAudience @default(EVERYONE)
+  publisherId String?
+  publisher   AdminUser?        @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  publishedAt DateTime          @default(now())
+  expiresAt   DateTime?
+  isActive    Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([isActive, publishedAt])
+  @@index([expiresAt])
+  @@index([publisherId])
 }
 
 model SecurityCategory {

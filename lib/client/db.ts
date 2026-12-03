@@ -4,7 +4,8 @@ import type {
   LocalResponse,
   AttachmentDto,
   CategoryDto,
-  LocationDto
+  LocationDto,
+  BroadcastDto
 } from "../types";
 
 // Local client-side database. The app remains fully functional offline using
@@ -44,6 +45,7 @@ class BMUWatchDB extends Dexie {
   locations!: Table<LocationDto, string>;
   meta!: Table<AppMetadata, string>;
   responseOutbox!: Table<ResponseOutboxEntry, string>;
+  broadcasts!: Table<BroadcastDto, string>;
 
   constructor() {
     super("bmu-watch-db");
@@ -56,9 +58,12 @@ class BMUWatchDB extends Dexie {
       meta: "key",
       responseOutbox: "id, reportLocalId, clientSubmissionId, createdAt, lockedAt"
     });
+    this.version(2).stores({
+      broadcasts: "id, publishedAt, priority, expiresAt"
+    });
   }
 }
 
 export const db = new BMUWatchDB();
 
-export type { LocalReport, LocalResponse, AttachmentDto, CategoryDto, LocationDto };
+export type { LocalReport, LocalResponse, AttachmentDto, CategoryDto, LocationDto, BroadcastDto };

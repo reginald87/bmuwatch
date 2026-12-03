@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SyncIndicator from "./SyncIndicator";
 import ThemeToggle from "./ThemeToggle";
+import BroadcastBanner from "./BroadcastBanner";
 
 // Shared shell for the student/staff PWA: header + bottom navigation + a
 // floating sync button. Mobile-first with large touch targets.
@@ -15,6 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/", label: "Home", icon: "home", active: pathname === "/" },
     { href: "/report", label: "Report", icon: "report", active: pathname === "/report" },
     { href: "/reports", label: "My Reports", icon: "list", active: pathname.startsWith("/reports") || pathname === "/reports" },
+    { href: "/alerts", label: "Alerts", icon: "alert", active: pathname === "/alerts" },
     { href: "/how", label: "How It Works", icon: "info", active: pathname === "/how" }
   ];
 
@@ -29,6 +31,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     ),
     list: (
       <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    ),
+    alert: (
+      <>
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+        <path d="M10 21h4" />
+      </>
     ),
     info: (
       <path d="M12 8h.01M12 12v5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" />
@@ -57,7 +65,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-28 pt-5">{children}</main>
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-28 pt-5">
+        <BroadcastBanner />
+        {children}
+      </main>
 
       {/* Emergency disclaimer */}
       <div className="mx-auto w-full max-w-lg px-4 pb-24">
