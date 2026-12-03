@@ -22,7 +22,7 @@ export default function ServiceWorkerRegistration() {
 
     const onLoad = () => {
       navigator.serviceWorker
-        .register("/sw.js?v=3")
+        .register("/sw.js?v=4")
         .then((registration) => registration.update().catch(() => {}))
         .catch(() => {
           // Registration failure should not break the app.

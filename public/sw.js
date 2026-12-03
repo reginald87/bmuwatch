@@ -11,7 +11,7 @@
  * makes the browser throw "Failed to convert value to 'Response'".
  */
 
-const VERSION = "bmu-watch-v3";
+const VERSION = "bmu-watch-v4";
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 const REF_CACHE = `${VERSION}-ref`;
@@ -69,6 +69,68 @@ self.addEventListener("activate", (event) => {
     )
   );
   self.clients.claim();
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+
+  const title = payload.title || "BMU WATCH";
+  const options = {
+    body: payload.body || "You have a new notification.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: payload.tag,
+    renotify: Boolean(payload.tag),
+    data: { url: payload.url || "/" },
+    vibrate: [100, 50, 100]
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = new URL(
+    (event.notification.data && event.notification.data.url) || "/",
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    (async () => {
+      const windowClients = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true
+      });
+
+      for (const client of windowClients) {
+        if (client.url === targetUrl) {
+          await client.focus();
+          return;
+        }
+      }
+
+      for (const client of windowClients) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.focus();
+          if (typeof client.navigate === "function") {
+            await client.navigate(targetUrl).catch(() => {});
+          }
+          return;
+        }
+      }
+
+      if (self.clients.openWindow) {
+        await self.clients.openWindow(targetUrl);
+      }
+    })()
+  );
 });
 
 // Network-first for navigation: serve fresh shell if online, else fall back to

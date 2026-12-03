@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/client/db";
 import { StatusBadge, UrgencyBadge } from "@/components/Badges";
+import NotificationToggle from "@/components/NotificationToggle";
 import { useSync } from "@/components/providers/SyncProvider";
 
 function timeAgo(iso: string): string {
@@ -21,12 +24,33 @@ function timeAgo(iso: string): string {
 export default function MyReportsPage() {
   const reports = useLiveQuery(() => db.reports.orderBy("createdAt").reverse().toArray(), []);
   const { sync } = useSync();
+  const router = useRouter();
+
+  useEffect(() => {
+    const reference = new URLSearchParams(window.location.search).get("ref");
+    if (!reference) return;
+
+    let cancelled = false;
+    void db.reports
+      .where("clientSubmissionId")
+      .equals(reference)
+      .first()
+      .then((report) => {
+        if (!cancelled && report) router.replace(`/reports/${report.id}`);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-brand-950 dark:text-brand-200">My Reports</h1>
       </div>
+
+      <NotificationToggle audience="reporter" />
 
       {(!reports || reports.length === 0) && (
         <div className="card flex flex-col items-center gap-3 p-8 text-center">

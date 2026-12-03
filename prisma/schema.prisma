@@ -71,6 +71,22 @@ model AdminUser {
   assignmentsMade ReportAssignment[] @relation("AssignedBy")
   auditLogs     AuditLog[]
   statusChanges ReportStatusHistory[]
+  pushSubscriptions PushSubscription[]
+}
+
+model PushSubscription {
+  id             String    @id @default(cuid())
+  endpoint       String    @unique @db.VarChar(512)
+  p256dh         String    @db.VarChar(255)
+  auth           String    @db.VarChar(255)
+  adminId        String?
+  admin          AdminUser? @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  installationId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([adminId])
+  @@index([installationId])
 }
 
 model SecurityCategory {

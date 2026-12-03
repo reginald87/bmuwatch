@@ -3,6 +3,11 @@ import { ReportCreatePayload, ServerStatus } from "./types";
 import { ApiError } from "./validation";
 import { ALLOWED_MIME, MAX_ATTACHMENT_BYTES } from "./validation";
 import { writeAudit } from "./audit";
+import {
+  notifyAdminsNewReply,
+  notifyAdminsNewReport,
+  notifyReporterNewResponse
+} from "./push";
 import fs from "fs/promises";
 import path from "path";
 
@@ -211,6 +216,7 @@ export async function receiveReport(payload: ReportCreatePayload) {
     where: { id: report.id },
     include: { category: true, location: true, attachments: true, responses: true }
   });
+  if (full) await notifyAdminsNewReport(full);
   return { report: full, duplicated: false, created: true };
 }
 
@@ -280,6 +286,9 @@ export async function addResponse(
     if (adminId) {
       await writeAudit({ adminId, action: "RESPONDED", reportId, detail: "Sent response" });
     }
+    await notifyReporterNewResponse(report);
+  } else {
+    await notifyAdminsNewReply(report);
   }
 
   return response;

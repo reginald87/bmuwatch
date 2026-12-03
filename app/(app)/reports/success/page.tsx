@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import NotificationToggle from "@/components/NotificationToggle";
 
 function SuccessContent() {
   const params = useSearchParams();
@@ -25,6 +26,7 @@ function SuccessContent() {
         </p>
         {ref && <p className="mt-2 break-all text-xs opacity-70">Local ID: {ref}</p>}
       </div>
+      <NotificationToggle audience="reporter" className="w-full max-w-sm text-left" />
       <div className="flex w-full max-w-sm flex-col gap-2">
         <Link href="/reports" className="btn-primary w-full">
           View My Reports

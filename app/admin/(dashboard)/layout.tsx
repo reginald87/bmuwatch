@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { AdminAuthProvider, useAdmin } from "./AdminAuthProvider";
+import NotificationToggle from "@/components/NotificationToggle";
+import AdminNewReportAlert from "@/components/admin/AdminNewReportAlert";
 import type { AdminRole } from "@/lib/types";
 
 const navGroups: { title?: string; items: { href: string; label: string; icon: string; roles?: AdminRole[] }[] }[] = [
@@ -92,6 +94,7 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
               <div className="truncate text-xs text-gray-400">{admin!.role.replace(/_/g, " ")}</div>
             </div>
           </div>
+          <NotificationToggle audience="admin" compact className="mb-2" />
           <button onClick={logout} className="btn-secondary w-full py-2 text-sm">
             Sign Out
           </button>
@@ -132,9 +135,11 @@ function SidebarContent({ children }: { children: React.ReactNode }) {
                 );
               })}
           </nav>
+          <NotificationToggle audience="admin" compact className="px-3 pb-3" />
         </div>
         <div className="min-w-0 p-3 sm:p-4 lg:p-8">{children}</div>
       </div>
+      <AdminNewReportAlert />
     </div>
   );
 }

@@ -248,6 +248,9 @@ DATABASE_URL="mysql://logjdviq_reginald_opuaye:YOUR_MYSQL_PASSWORD@localhost:330
 AUTH_SECRET="PASTE_THE_64_CHARACTER_SECRET_HERE"
 NEXT_PUBLIC_APP_URL="https://bmuwatch.bmu.edu.ng"
 UPLOAD_DIR="/home/logjdviq/bmuwatch-data/uploads"
+VAPID_PUBLIC_KEY="PASTE_WEB_PUSH_PUBLIC_KEY_HERE"
+VAPID_PRIVATE_KEY="PASTE_WEB_PUSH_PRIVATE_KEY_HERE"
+VAPID_SUBJECT="mailto:security@bmu.edu.ng"
 
 ADMIN_NAME="BMU WATCH Administrator"
 ADMIN_EMAIL="security@bmu.edu.ng"
@@ -261,6 +264,15 @@ Generate the secret on **your own machine**, not on the server:
 ```powershell
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
+
+Generate the Web Push VAPID keys once, also on **your own machine**:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Put the public/private keys in the production `.env` above. Keep the same key pair across
+deployments; changing it invalidates existing push subscriptions and users must re-enable alerts.
 
 Notes:
 
